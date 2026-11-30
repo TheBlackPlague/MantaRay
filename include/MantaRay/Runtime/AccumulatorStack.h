@@ -2397,10 +2397,32 @@ namespace MantaRay
 
             Array<s00, 2> base;
 
-            for (u08 side = 0; side < 2; side++) {
-                s00 ply = top;
+            u08 crowded = 2;
 
-                while (!(flags[ply] >> side & 1) && Continues<U>(ply, side)) ply--;
+            const auto bridges = [&](const s00 ply, const u08 side) {
+                if constexpr (!Termwise<U>) return false;
+                else {
+                    if (ply <= 1 && !Rooted) return false;
+
+                    if (crowded == 2)
+                        crowded = static_cast<u32>(std::popcount(Rewound::Of(board).Occupied())) >= StepOccupancy;
+
+                    return crowded == 1 && Steady<U>(ply, side) && Fits<U>(ply);
+                }
+            };
+
+            for (u08 side = 0; side < 2; side++) {
+                s00 ply     = top;
+                s00 bridged = 0;
+
+                while (!(flags[ply] >> side & 1)) {
+                    if (Continues<U>(ply, side)) ply--;
+                    else if (bridges(ply, side)) {
+                        bridged = std::max(bridged, ply);
+
+                        ply--;
+                    } else break;
+                }
 
                 if (flags[ply] >> side & 1) base[side] = ply;
                 else if (Stepped<U>(ply, side, board)) {
@@ -2413,7 +2435,7 @@ namespace MantaRay
                     base [side] = top;
 
                     if constexpr (Indexed<U>)
-                        for (s00 child = top; child > ply; child--) {
+                        for (s00 child = top; child > std::max(ply, bridged); child--) {
                             Retreat<U>(child, side);
 
                             flags[child - 1] |= 1 << side;
@@ -2422,9 +2444,27 @@ namespace MantaRay
             }
 
             for (s00 ply = std::min(base[0], base[1]) + 1; ply <= top; ply++) {
-                const u08 sides = (base[0] < ply) | (base[1] < ply) << 1;
+                u08 sides = (base[0] < ply) | (base[1] < ply) << 1;
 
-                Advance<U>(ply, sides);
+                if constexpr (Termwise<U>) {
+                    const u08 swapped = sides & ~Unchanged<U>(ply) & Computed;
+
+                    for (u08 side = 0; side < 2; side++) {
+                        if (!(swapped >> side & 1)) continue;
+
+                        if (Swap<U>(ply, side, board)) flags[ply] |= 1 << side;
+                        else {
+                            Refresh<U>(top, static_cast<u08>(1 << side), board);
+
+                            flags[top] |= 1 << side;
+                            base [side] = top;
+                        }
+                    }
+
+                    sides &= ~swapped;
+                }
+
+                if (!Termwise<U> || sides != 0) Advance<U>(ply, sides);
 
                 flags[ply] |= sides;
             }
