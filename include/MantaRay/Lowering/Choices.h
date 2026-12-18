@@ -178,11 +178,12 @@ namespace MantaRay::Lowering
 
     };
 
-    constexpr inline Array<Nominal, 7> Nominals { {
+    constexpr inline Array<Nominal, 8> Nominals { {
         { .Target = &Scalar    , .Set = {} },
         { .Target = &SSE2      , .Set = {} },
         { .Target = &SSE41     , .Set = { .Shuffle = true } },
         { .Target = &AVX2      , .Set = { .Shuffle = true, .Gather = true, .FMA = true } },
+        { .Target = &AVX2VNNI  , .Set = { .Shuffle = true, .Gather = true, .FMA = true, .VNNI = true } },
         { .Target = &AVX512    , .Set = { .Shuffle = true, .Gather = true, .FMA = true, .Masks = true } },
         { .Target = &AVX512VNNI, .Set = { .Shuffle = true, .Gather = true, .FMA = true, .Masks = true,
                                           .Permute8 = true, .Compress = true, .VNNI = true } },
