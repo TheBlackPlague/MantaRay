@@ -7,6 +7,7 @@
 #define MANTARAY_BACKEND_BACKEND_H
 
 #include "ISA/AVX2.h"
+#include "ISA/AVX2VNNI.h"
 #include "ISA/AVX512.h"
 #include "ISA/AVX512VNNI.h"
 #include "ISA/ISAOf.h"

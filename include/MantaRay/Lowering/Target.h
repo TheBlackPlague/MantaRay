@@ -55,6 +55,15 @@ namespace MantaRay::Lowering
         .Maddubs   = true
     };
 
+    constexpr inline Target AVX2VNNI {
+        .Name        = "AVX2VNNI",
+        .Bytes       = 32,
+        .Registers   = 16,
+        .DotInFlight = 6,
+        .VNNI        = true,
+        .Maddubs     = true
+    };
+
     constexpr inline Target AVX512 {
         .Name      = "AVX512",
         .Bytes     = 64,
@@ -83,6 +92,8 @@ namespace MantaRay::Lowering
     constexpr inline const Target& Native = AVX512VNNI;
 #elif defined(__AVX512BW__)
     constexpr inline const Target& Native = AVX512;
+#elif defined(__AVX2__) && defined(__AVXVNNI__)
+    constexpr inline const Target& Native = AVX2VNNI;
 #elif defined(__AVX2__)
     constexpr inline const Target& Native = AVX2;
 #elif defined(__SSE4_1__)
