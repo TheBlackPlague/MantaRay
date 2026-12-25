@@ -15,8 +15,7 @@
 namespace MantaRay::IO
 {
 
-    constexpr inline std::string_view Padding      = "bullet";
-    constexpr inline s00              PaddingBlock = 64;
+    constexpr inline s00 PaddingBlock = 64;
 
     constexpr s00 PaddedSize(const s00 payload) { return (payload + PaddingBlock - 1) / PaddingBlock * PaddingBlock; }
 

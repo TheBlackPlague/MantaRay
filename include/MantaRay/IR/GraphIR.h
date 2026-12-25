@@ -82,7 +82,7 @@ namespace MantaRay::IR
 
     enum class Encoding : u08 { Raw, Leb128 };
 
-    enum class Padding : u08 { Bullet, Exact, Zeros };
+    enum class Padding : u08 { Zeros, Exact };
 
     struct Sizes
     {
@@ -197,7 +197,7 @@ namespace MantaRay::IR
     {
 
         Encoding Encoding = Encoding::Raw;
-        Padding  Padding  = Padding::Bullet;
+        Padding  Padding  = Padding::Zeros;
 
         constexpr bool operator ==(const File&) const = default;
 
