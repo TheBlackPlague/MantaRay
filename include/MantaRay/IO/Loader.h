@@ -29,7 +29,7 @@ namespace MantaRay
 {
 
     enum class LoadStatus : u08 {
-        Ok, SizeMismatch, BadPadding, BoundViolation, NotFinite, Truncated, RangeUnverified, BadHeader, BadEncoding
+        Ok, SizeMismatch, BoundViolation, NotFinite, Truncated, RangeUnverified, BadHeader, BadEncoding
     };
 
     struct LoadResult
@@ -47,7 +47,6 @@ namespace MantaRay
             switch (Status) {
                 case LoadStatus::Ok             : return "ok"              ;
                 case LoadStatus::SizeMismatch   : return "size mismatch"   ;
-                case LoadStatus::BadPadding     : return "bad padding"     ;
                 case LoadStatus::BoundViolation : return "bound violation" ;
                 case LoadStatus::NotFinite      : return "not finite"      ;
                 case LoadStatus::Truncated      : return "truncated"       ;
@@ -219,13 +218,6 @@ namespace MantaRay::IO
             }
         }
 
-        inline std::byte PadByte(const IR::Padding padding, const u64 offset) noexcept
-        {
-            const std::byte bullet = static_cast<std::byte>(Padding[offset % Padding.size()]);
-
-            return padding == IR::Padding::Bullet ? bullet : std::byte {};
-        }
-
         template<typename F>
         void Walk(const IR::Tensor& tensor, const Chunk& chunk, const F& visit)
         {
@@ -318,9 +310,6 @@ namespace MantaRay::IO
             const bool padded = padding != IR::Padding::Exact && bytes.size() == PaddedSize(payload);
 
             if (!exact && !padded) return { .Status = LoadStatus::SizeMismatch, .Index = bytes.size() };
-
-            for (u64 i = payload; i < bytes.size(); i++)
-                if (bytes[i] != PadByte(padding, i - payload)) return { .Status = LoadStatus::BadPadding, .Index = i };
 
             return {};
         }
@@ -690,8 +679,6 @@ namespace MantaRay::IO
     [[nodiscard]]
     std::vector<std::byte> Save(const Tensors<M>& tensors)
     {
-        constexpr IR::Padding Scheme = M::Graph.File.Padding;
-
         std::vector<std::byte> bytes {};
 
         bytes.reserve(Detail::PlanOf<M>.FileSize);
@@ -700,10 +687,7 @@ namespace MantaRay::IO
             (Detail::SaveChunk<M, C>(tensors, bytes), ...);
         }(std::make_index_sequence<Detail::PlanOf<M>.Chunks.size()> {});
 
-        const u64 payload = bytes.size();
-        const u64 size    = Scheme == IR::Padding::Exact ? payload : PaddedSize(payload);
-
-        for (u64 i = payload; i < size; i++) bytes.push_back(Detail::PadByte(Scheme, i - payload));
+        if constexpr (M::Graph.File.Padding != IR::Padding::Exact) bytes.resize(PaddedSize(bytes.size()));
 
         return bytes;
     }

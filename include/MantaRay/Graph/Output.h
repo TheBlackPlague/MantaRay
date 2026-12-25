@@ -143,10 +143,6 @@ namespace MantaRay
     };
 
     template<typename... I>
-    constexpr FileSpec Bullet(const I&... items)
-    { return FileSpec(IR::File { .Padding = IR::Padding::Bullet }, items...); }
-
-    template<typename... I>
     constexpr FileSpec Exact(const I&... items)
     { return FileSpec(IR::File { .Padding = IR::Padding::Exact }, items...); }
 

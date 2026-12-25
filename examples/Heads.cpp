@@ -36,7 +36,7 @@ namespace Networks
 
         return Output(
             // define nnue format
-            Bullet(
+            Aligned(
                 l0.Weights(),
                 l0.Biases(),
                 l1.Weights(),
