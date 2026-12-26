@@ -7,6 +7,7 @@
 #define MANTARAY_BACKEND_ISA_ISAOF_H
 
 #include "AVX2.h"
+#include "AVX2VNNI.h"
 #include "AVX512.h"
 #include "AVX512VNNI.h"
 #include "NEON.h"
@@ -40,6 +41,11 @@ namespace MantaRay::Backend
 #if defined(__AVX2__)
         template<>
         struct ISAOf<Lowering::AVX2> { using Type = ISA::AVX2; };
+#endif
+
+#if defined(__AVX2__) && defined(__AVXVNNI__)
+        template<>
+        struct ISAOf<Lowering::AVX2VNNI> { using Type = ISA::AVX2VNNI; };
 #endif
 
 #if defined(__AVX512BW__)
